@@ -10,6 +10,9 @@ permissions:
 
 jobs:
   preview:
+    # Scheduled runs are opt-in: set repo variable PREVIEW_CLEANUP_SCHEDULE=on while the Azure platform is up.
+    # Unset (platform paused or removed) -> cron runs are skipped, not failed. Manual dispatch always runs.
+    if: github.event_name != 'schedule' || vars.PREVIEW_CLEANUP_SCHEDULE == 'on'
     uses: ./.github/workflows/kit-reap.yml
     with:
       kit_ref: ${{ github.sha }}
