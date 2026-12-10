@@ -187,8 +187,8 @@ Application repositories only need a [`.preview.yaml`](.preview.yaml) file and t
 |---|---|---|
 | **Deploy / Update** | `Actions → Deploy Preview → Run workflow` | `scripts/preview-ci.sh plan \| namespace \| deploy \| verify \| summary` |
 | **Destroy Branch Preview** | `Actions → Destroy Preview → Run workflow` | `scripts/preview-ci.sh destroy` |
-| **Reap Expired Previews** | Runs automatically every 30 min (`preview-reap.yml`) | `scripts/preview-ci.sh reap` |
-| **Purge Stale ACR Tags** | Runs automatically daily (`preview-purge.yml`) | `scripts/preview-ci.sh purge` |
+| **Reap Expired Previews** | Every 30 min when repo var `PREVIEW_CLEANUP_SCHEDULE=on`, or dispatch (`preview-reap.yml`) | `scripts/preview-ci.sh reap` |
+| **Purge Stale ACR Tags** | Daily when repo var `PREVIEW_CLEANUP_SCHEDULE=on`, or dispatch (`preview-acr-purge.yml`) | `scripts/preview-ci.sh purge` |
 
 ---
 

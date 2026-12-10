@@ -461,12 +461,13 @@ JSON
   ! grep -q '^delete ' "$KUBECTL_LOG"
 }
 
-@test "reap workflow: cron */30 + dispatch -> kit-reap (own concurrency group, kit step)" {
+@test "reap workflow: cron */30 (opt-in via PREVIEW_CLEANUP_SCHEDULE) + dispatch -> kit-reap (own concurrency group, kit step)" {
   K="$ROOT/.github/workflows/kit-reap.yml"
   grep -qx 'name: Reap Expired Previews' "$RWF"
   grep -qF -- '- cron: "*/30 * * * *"' "$RWF"
   grep -qx '  workflow_dispatch: {}' "$RWF"
   [ "$(yq -r '.jobs.preview.uses' "$RWF")" = ./.github/workflows/kit-reap.yml ]
+  [ "$(yq -r '.jobs.preview.if' "$RWF")" = "github.event_name != 'schedule' || vars.PREVIEW_CLEANUP_SCHEDULE == 'on'" ]
   grep -qx '  group: preview-reap' "$K"
   [ "$(yq -r '[.jobs.reap.steps[] | select(.uses == "./.kit/kit") | .with.command] | join(" ")' "$K")" = reap ]
 }
@@ -595,12 +596,13 @@ purge_env() {
   [ ! -s "$AZ_LOG" ]
 }
 
-@test "purge workflow: daily cron + dispatch dry_run -> kit-purge (own concurrency, env-only inputs, kit step)" {
+@test "purge workflow: daily cron (opt-in via PREVIEW_CLEANUP_SCHEDULE) + dispatch dry_run -> kit-purge (own concurrency, env-only inputs, kit step)" {
   K="$ROOT/.github/workflows/kit-purge.yml"
   grep -qx 'name: Purge Stale Preview Images' "$PWF"
   grep -qF -- '- cron: "17 3 * * *"' "$PWF"
   grep -qx '      dry_run:' "$PWF"
   [ "$(yq -r '.jobs.preview.uses' "$PWF")" = ./.github/workflows/kit-purge.yml ]
+  [ "$(yq -r '.jobs.preview.if' "$PWF")" = "github.event_name != 'schedule' || vars.PREVIEW_CLEANUP_SCHEDULE == 'on'" ]
   [ "$(yq -r '.jobs.preview.with.dry_run' "$PWF")" = '${{ inputs.dry_run || false }}' ]
   grep -qx '  group: preview-acr-purge' "$K"
   grep -qx '    environment: preview' "$K"

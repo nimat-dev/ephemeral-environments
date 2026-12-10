@@ -18,6 +18,15 @@ Notes: <anything the next agent should know>
 
 <!-- entries go below, newest first -->
 
+## 2026-12-10 — fix(ci): scheduled cleanup opt-in while platform is down — COMPLETE (pending review)
+Branch/commit: fix/pause-cleanup-schedules
+Evidence:
+  - cause: scheduled runs failed since 2026-10-01: AKS API host unresolvable (run 36882679538), then
+    `ReadOnlyDisabledSubscription` at aks-set-context (mid-Oct), then azure/login "No subscriptions found" (run 48613966468)
+  - `preview-reap.yml` + `preview-acr-purge.yml`: job `if: github.event_name != 'schedule' || vars.PREVIEW_CLEANUP_SCHEDULE == 'on'`
+  - `tests/preview-ci.bats` asserts the gate on both callers; kit-*.yml (consumer contract) unchanged
+Notes: re-enable with repo var `PREVIEW_CLEANUP_SCHEDULE=on` after the Azure subscription is active again.
+
 ## 2026-10-17 — docs(readme): Root README.md — COMPLETE
 Branch/commit: main
 Evidence:

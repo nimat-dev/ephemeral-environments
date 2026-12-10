@@ -18,6 +18,13 @@
 1. Pause AKS cluster when idle: `az aks stop -g nimatresourceg -n aks-preview`.
 Mirrors `CURRENT_TASK.md`.
 
+## Platform status (2026-12-10)
+- Azure platform is DOWN: AKS API unreachable from 2026-10-01 15:14Z, subscription `1325f79b-…` disabled/read-only
+  (`ReadOnlyDisabledSubscription`, mid-Oct), and since ~2026-10-23 the CI SP's OIDC login finds no subscription.
+  Every scheduled reap/purge failed from then on (346 runs).
+- Fix (branch `fix/pause-cleanup-schedules`): scheduled reap/purge are opt-in via repo var
+  `PREVIEW_CLEANUP_SCHEDULE=on`; unset = cron runs skipped. Set it again once the subscription is re-enabled.
+
 ## Open blockers
 See `BLOCKERS.md`. BLK-008 resolved (F020). BLK-003/BLK-006 resolved.
 
